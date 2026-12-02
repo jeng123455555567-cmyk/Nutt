@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>สมุดบันทึก</title>
+  
+  <link rel="icon" href="https://i.pinimg.com/736x/c4/a6/a7/c4a6a7fbfb64882ee732969674a39e32.jpg" type="image/png">
+  
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- โหลด Google Fonts ภาษาไทย: Anuphan, Mali, Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Mali:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- โหลด Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- โหลด Firebase SDK (Compat) สำหรับเชื่อมต่อ Cloud Sync แบบเรียลไทม์ -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script src="js/00-tailwind-config.js"></script>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen pb-16 flex flex-col justify-between selection:bg-pastel-pink selection:text-white">
+
+  <!-- ==================== FULLSCREEN LOGIN SCREEN ==================== -->
+  <div id="login-screen-overlay" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6"
+       style="background-color: #EEF5FF; background-image: radial-gradient(circle at 15% 20%, rgba(255, 253, 247, 0.96) 0%, transparent 45%), radial-gradient(circle at 85% 25%, rgba(249, 184, 208, 0.35) 0%, transparent 45%), linear-gradient(to right, rgba(139, 184, 248, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(139, 184, 248, 0.16) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;">
+    
+    <!-- Floating Pastel Decorations -->
+    <div class="fixed top-8 left-8 hidden md:block pointer-events-none select-none animate-float">
+      <div class="bg-[#FFF7D6] border-2 border-[#E5CE7B] text-[#6E5D28] px-4 py-2.5 rounded-2xl shadow-md font-cute font-bold text-xs -rotate-3">
+        🌸 ยินดีต้อนรับสู่ สมุดบันทึก<br/>พื้นที่จัดการบันทึกและตารางงานออนไลน์
+      </div>
+    </div>
+    <div class="fixed bottom-12 right-8 hidden md:block pointer-events-none select-none animate-float" style="animation-delay: 1.2s;">
+      <div class="bg-[#FFE4EF] border-2 border-[#F2A6C4] text-[#8C3B5B] px-4 py-2.5 rounded-2xl shadow-md font-cute font-bold text-xs rotate-3">
+        🇹🇭 เวลาประเทศไทย<br/><span id="login-screen-clock" class="tabular-nums">19:30:00 น.</span>
+      </div>
+    </div>
+
+    <!-- Main Login Retro OS Window -->
+    <div class="retro-window max-w-md w-full overflow-hidden my-auto">
+      <!-- Window Titlebar -->
+      <div class="retro-titlebar px-4 py-2.5 flex items-center justify-between select-none">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-md bg-white border border-[#6E94C7] flex items-center justify-center text-[#E57FA6] text-xs font-bold">🔐</span>
+          <span class="font-cute font-bold text-sm text-[#35527A]">สมุดบันทึก</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <span class="w-5 h-5 rounded bg-white/90 border border-[#6E94C7] flex items-center justify-center text-[10px] text-[#5B8FD9] font-bold">_</span>
+          <span class="w-5 h-5 rounded bg-white/90 border border-[#6E94C7] flex items-center justify-center text-[10px] text-[#5B8FD9] font-bold">□</span>
+          <span class="w-5 h-5 rounded bg-[#FFD6E5] border border-[#6E94C7] flex items-center justify-center text-[10px] text-[#C94A7C] font-bold">♡</span>
+        </div>
+      </div>
+
+      <!-- Profile Banner Header -->
+      <div class="bg-gradient-to-b from-[#EBF4FF] via-[#F8FBFF] to-[#FFFDF8] border-b-2 border-dashed border-[#CFE0F7] px-6 pt-5 pb-4 text-center relative">
+        <div class="font-cute font-bold text-sm text-[#E57FA6] tracking-wider mb-2">สมุดบันทึก ☁️</div>
+        <div class="w-20 h-20 mx-auto mb-2.5 rounded-full bg-gradient-to-tr from-[#CFE3FF] via-[#E4EEFF] to-[#FFE3EE] border-[3px] border-white shadow-md flex items-center justify-center overflow-hidden animate-float" id="login-bunny-logo">
+          <!-- Bunny SVG Injected via JS -->
+        </div>
+        <h1 class="font-cute font-bold text-xl text-[#3A5A8C]">เข้าสู่ระบบใช้งาน</h1>
+        <p class="text-xs text-[#6E88AD] mt-1">จัดการพื้นที่ส่วนตัวและทำงานร่วมกับทีมได้ในที่เดียว</p>
+      </div>
+
+      <!-- Login Form -->
+      <div class="p-5 sm:p-6 bg-[#FFFDF8] space-y-4 text-xs">
+        <form onsubmit="handleMainLoginSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">อีเมล *</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-[#8BB8F8] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="email" id="login-input-email" oninput="checkLoginEmailForAdmin()" required placeholder="name@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-semibold text-[#465369]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">รหัสผ่านบัญชี (Password) *</label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-4 h-4 text-[#8BB8F8] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="login-input-password" required minlength="4" placeholder="ตั้งรหัสผ่านสำหรับสมัครใหม่ หรือกรอกรหัสผ่านเดิม" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-semibold text-[#465369]" />
+              <button type="button" onclick="togglePasswordVisibility('login-input-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A9BB5] hover:text-[#5B8FD9]" title="แสดง/ซ่อนรหัสผ่าน">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-[10px] text-[#6E88AD] mt-1">🔒 หากเป็นอีเมลใหม่ ระบบจะผูกอีเมลนี้เข้ากับรหัสผ่านและเครื่องนี้เพื่อป้องกันการแอบอ้างเข้าบัญชี</p>
+          </div>
+
+          <div class="flex items-center justify-start text-[11px] text-[#6E88AD]">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input type="checkbox" id="login-remember-check" checked class="rounded text-[#5B8FD9]" />
+              <span>จดจำอีเมลไว้กับเครื่องนี้ (Trusted Device)</span>
+            </label>
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="w-full retro-btn bg-gradient-to-r from-[#8BB8F8] to-[#74A7F2] hover:from-[#76A9F5] hover:to-[#5F96EA] text-white border-[#5B8FD9] py-2.5 rounded-xl font-cute font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>เข้าสู่ระบบ / ลงทะเบียนบัญชี</span>
+          </button>
+        </form>
+
+        <!-- Saved Accounts Quick Login -->
+        <div id="login-screen-saved-accounts" class="hidden space-y-2 pt-1">
+          <div class="flex items-center gap-2">
+            <div class="h-[1px] flex-1 bg-[#DCE7F7]"></div>
+            <span class="text-[11px] font-bold text-[#8A9BB5]">บัญชีที่ยืนยันและจดจำไว้กับเครื่องนี้</span>
+            <div class="h-[1px] flex-1 bg-[#DCE7F7]"></div>
+          </div>
+          <div id="login-screen-accounts-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Guest Mode Entry Button -->
+        <div class="pt-1">
+          <button type="button" onclick="enterAsGuestMode()" class="w-full py-2 rounded-xl bg-[#FFF0F6] hover:bg-[#FFE3EE] border-2 border-[#F7C6D9] text-[#9E476B] font-cute font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+            <span>🐰</span>
+            <span>ทดลองใช้งานแบบผู้เยี่ยมชม (Guest)</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DESKTOP WORKSPACE WRAPPER ==================== -->
+  <div id="desktop-wrapper" class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex-1 relative transition-all duration-300">
+    
+    <!-- Minimized Window Restore Banner -->
+    <div id="minimized-desktop-hint" class="hidden max-w-md mx-auto my-24 retro-window p-6 text-center space-y-3">
+      <div class="text-4xl animate-float">🐰☁️</div>
+      <h2 class="font-cute font-bold text-lg text-[#3A5A8C]">ย่อหน้าต่าง สมุดบันทึก ลงในทาสก์บาร์แล้ว</h2>
+      <p class="text-xs text-[#6C7D96]">คลิกปุ่มด้านล่างเพื่อเปิดหน้าต่างกลับมาใช้งาน</p>
+      <button onclick="restoreMainWindow()" class="retro-btn bg-[#8BB8F8] text-white border-[#5B8FD9] px-4 py-2 rounded-xl text-xs font-bold">
+        เปิดหน้าต่างหลัก
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- ==================== MAIN RETRO OS WINDOW ==================== -->
+      <main id="main-os-window" class="xl:col-span-10 retro-window overflow-hidden flex flex-col">
+        
+        <!-- Retro Window Titlebar -->
+        <div class="retro-titlebar px-3.5 sm:px-4 py-2 flex items-center justify-between select-none">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-md bg-white/95 border border-[#6E94C7] flex items-center justify-center text-[#E57FA6] shadow-2xs">
+              <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
+            </div>
+            <span class="font-cute font-bold text-sm sm:text-base text-[#35527A] tracking-wide">
+              สมุดบันทึก
+            </span>
+            <button onclick="openCloudSettingsIfAuthorized()" id="db-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/90 text-[#5B8FD9] border border-[#8BB8F8] transition-all">
+              <span id="db-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="db-sync-label">ออนไลน์</span>
+            </button>
+          </div>
+
+          <!-- Window Controls (- □ X) -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="minimizeMainWindow()" class="w-6 h-6 rounded-md bg-[#FFFDF8] border border-[#6E94C7] flex items-center justify-center text-[#5B8FD9] hover:bg-blue-50 font-bold text-xs" title="ย่อหน้าต่าง">
+              <i data-lucide="minus" class="w-3 h-3"></i>
+            </button>
+            <button onclick="toggleFullWidthWindow()" class="w-6 h-6 rounded-md bg-[#FFFDF8] border border-[#6E94C7] flex items-center justify-center text-[#5B8FD9] hover:bg-blue-50 font-bold text-xs" title="ขยาย/ย่อความกว้าง">
+              <i data-lucide="square" class="w-2.5 h-2.5"></i>
+            </button>
+            <button onclick="setZoneMode('split')" class="w-6 h-6 rounded-md bg-[#FFD6E5] border border-[#6E94C7] flex items-center justify-center text-[#C94A7C] hover:bg-pink-200 font-bold text-xs" title="กลับหน้าหลัก">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Retro Toolbar Ribbon -->
+        <div class="bg-[#F6FAFF] border-b-2 border-[#DCE7F7] px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          
+          <!-- Zone View Switcher -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="setZoneMode('split')" id="tab-zone-split" class="zone-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#6E94C7] bg-[#8BB8F8] text-white shadow-2xs flex items-center gap-1.5 transition-all">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span>ภาพรวมทั้งหมด</span>
+            </button>
+            <button onclick="setZoneMode('notes')" id="tab-zone-notes" class="zone-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#DCE7F7] bg-white text-[#5B8FD9] hover:border-[#8BB8F8] flex items-center gap-1.5 transition-all">
+              <i data-lucide="book-heart" class="w-3.5 h-3.5"></i>
+              <span>สมุดบันทึก</span>
+            </button>
+            <button onclick="setZoneMode('gallery')" id="tab-zone-gallery" class="zone-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#DCE7F7] bg-white text-[#9353D3] hover:border-[#DCD3FF] flex items-center gap-1.5 transition-all">
+              <i data-lucide="images" class="w-3.5 h-3.5"></i>
+              <span>คลังรูปภาพ</span>
+            </button>
+            <button onclick="setZoneMode('watchlist')" id="tab-zone-watchlist" class="zone-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#DCE7F7] bg-white text-[#D97706] hover:border-[#FDE89E] flex items-center gap-1.5 transition-all">
+              <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
+              <span>รายการหนัง & อนิเมะ</span>
+            </button>
+            <button onclick="setZoneMode('calendar')" id="tab-zone-calendar" class="zone-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#DCE7F7] bg-white text-[#E57FA6] hover:border-[#F9B8D0] flex items-center gap-1.5 transition-all">
+              <i data-lucide="calendar-heart" class="w-3.5 h-3.5"></i>
+              <span>ปฏิทิน</span>
+            </button>
+            <button onclick="setZoneMode('schedule')" id="tab-zone-schedule" class="zone-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#DCE7F7] bg-white text-[#4B9B76] hover:border-[#BCEAD5] flex items-center gap-1.5 transition-all">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              <span>ตารางงาน</span>
+            </button>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="flex items-center gap-2 text-xs flex-wrap">
+            <!-- ปุ่มนี้จะแสดงหลังเข้าสู่ระบบด้วยอีเมลผู้ดูแลที่กำหนดเท่านั้น -->
+            <button onclick="openCloudSettingsIfAuthorized()" id="toolbar-cloud-btn" class="hidden retro-btn bg-[#E0F2FE] border-[#0284C7] px-2.5 py-1 rounded-lg font-bold text-[#0369A1] flex items-center gap-1 hover:bg-[#BAE6FD]">
+              <span>🛡️ หน้า Admin</span>
+            </button>
+            <button onclick="openCreateProjectModal()" class="retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
+              <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-[#2E7D52]"></i>
+              <span>+ สร้างโปรเจกต์กลุ่ม</span>
+            </button>
+            <button onclick="openInboxInvitesModal()" id="toolbar-inbox-btn" class="relative retro-btn bg-[#FFF0F6] border-[#E57FA6] px-2.5 py-1 rounded-lg font-bold text-[#9E476B] flex items-center gap-1 hover:bg-[#FFE3EE]">
+              <i data-lucide="bell" class="w-3.5 h-3.5 text-[#E57FA6]"></i>
+              <span>คำเชิญกลุ่ม</span>
+              <span id="invite-badge-count" class="hidden -top-2 -right-2 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF4D8D] text-white text-[10px] font-extrabold flex items-center justify-center border border-white animate-bounce">0</span>
+            </button>
+            <button onclick="openAuthModal()" id="toolbar-account-btn" class="retro-btn bg-[#EBF4FF] border-[#5B8FD9] px-2.5 py-1 rounded-lg font-bold text-[#3A5A8C] flex items-center gap-1.5 hover:bg-[#DCEBFF]">
+              <i data-lucide="mail" class="w-3.5 h-3.5 text-[#5B8FD9]"></i>
+              <span id="toolbar-account-label">เข้าสู่ระบบ</span>
+            </button>
+            <button onclick="openStickyModal()" class="retro-btn bg-[#FFF7D6] border-[#D4A024] px-2.5 py-1 rounded-lg font-bold text-[#6E5D28] flex items-center gap-1 hover:bg-[#FEF0B8]">
+              <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-500"></i>
+              <span>+ โพสต์อิท</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== PROFILE HEADER ==================== -->
+        <section class="relative bg-gradient-to-b from-[#EBF4FF]/85 via-[#F8FBFF] to-[#FFFDF8] border-b-2 border-dashed border-[#CFE0F7] px-4 py-5 text-center">
+          
+          <div class="absolute top-3 left-6 text-[#8BB8F8] opacity-60 hidden sm:block animate-float">✦ ☁️</div>
+          <div class="absolute top-4 right-8 text-[#F9B8D0] opacity-80 hidden sm:block animate-float" style="animation-delay: 1s;">✿ ♡</div>
+
+          <div class="font-cute font-bold text-base sm:text-lg text-[#E57FA6] tracking-wider mb-2">
+            สมุดบันทึก ☁️
+          </div>
+
+          <!-- Cute Pastel Avatar Circle -->
+          <div class="relative w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-2.5 group cursor-pointer" onclick="openProfileModal()" title="แก้ไขโปรไฟล์และรูปประจำตัว">
+            <div id="profile-avatar-container" class="w-full h-full rounded-full bg-gradient-to-tr from-[#CFE3FF] via-[#E4EEFF] to-[#FFE3EE] border-[3px] border-white shadow-md flex items-center justify-center overflow-hidden">
+              <!-- Default SVG or User Uploaded Avatar -->
+            </div>
+            <span class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#FFF7D6] border-2 border-[#6E94C7] flex items-center justify-center text-[#5B8FD9] shadow-xs group-hover:scale-110 transition-transform">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+
+          <h1 id="profile-display-name" class="font-cute font-bold text-xl sm:text-2xl text-[#E57FA6] tracking-wide">
+            HARU MEMO & GALLERY
+          </h1>
+          <p id="profile-display-handle" class="text-xs font-semibold text-[#8A9BB5] mt-0.5">
+            @harumemo • สมุดบันทึก คลังรูปภาพ ปฏิทิน และตารางงานประจำวัน
+          </p>
+          <p id="profile-display-bio" class="max-w-lg mx-auto text-xs text-[#6E88AD] mt-1.5 leading-relaxed">
+            จัดระเบียบโน้ต คลังรูปภาพ รายการหนังเรื่องโปรด ปฏิทิน และตารางงานของคุณ ✨
+          </p>
+
+          <!-- Signed-In Email & Space Mode Pill -->
+          <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+            <button onclick="openAuthModal()" id="profile-email-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border-2 border-[#B8D2F8] hover:border-[#5B8FD9] text-xs font-bold text-[#3A5A8C] shadow-2xs transition-all">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="profile-email-text">ผู้เยี่ยมชม (Guest) • คลิกเพื่อเข้าสู่ระบบ</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6E94C7]"></i>
+            </button>
+            <span id="current-space-lock-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3EFFF] border-2 border-[#A78BFA] text-xs font-bold text-[#5B3E9E] shadow-2xs">
+              <span>🔒 พื้นที่ส่วนตัว (Private)</span>
+            </span>
+          </div>
+
+          <!-- ==================== SPACE & PROJECT HUB ==================== -->
+          <div id="workspace-switcher-container" class="mt-3 max-w-4xl mx-auto bg-white/95 border-2 border-[#8BB8F8] rounded-2xl p-3 shadow-xs text-left">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+              
+              <!-- ZONE A: STRICTLY PRIVATE SPACE -->
+              <div class="md:col-span-4 bg-[#F6F2FF] border-2 border-[#D4C9FF] rounded-xl p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-extrabold text-[#5B3E9E] flex items-center gap-1">
+                    <span>🔒 พื้นที่ส่วนตัว</span>
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded bg-white text-[#7C3AED] text-[9px] font-bold border border-[#D4C9FF]">Private</span>
+                </div>
+                <button onclick="switchToPrivateSpace()" id="btn-switch-private" class="w-full px-3 py-2 rounded-xl text-xs font-cute font-bold flex items-center justify-between gap-2 transition-all bg-[#A78BFA] text-white border-2 border-[#7C3AED] shadow-2xs">
+                  <span class="truncate">🏠 พื้นที่บันทึกส่วนตัวของฉัน</span>
+                  <span class="text-[10px] shrink-0">🔒</span>
+                </button>
+                <p class="text-[10px] text-[#7D68C9] mt-1.5 leading-tight">
+                  ข้อมูลในส่วนนี้แสดงเฉพาะบัญชีของคุณเท่านั้น และไม่แสดงสถานะออนไลน์ต่อผู้อื่น
+                </p>
+              </div>
+
+              <!-- ZONE B: SHARED GROUP PROJECTS -->
+              <div class="md:col-span-8 bg-[#F2FBF7] border-2 border-[#B7ECD3] rounded-xl p-2.5 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                  <span class="text-[11px] font-extrabold text-[#2E7D52] flex items-center gap-1">
+                    <span>🌐 โปรเจกต์กลุ่ม (Shared Projects)</span>
+                  </span>
+                  <button onclick="openCreateProjectModal()" class="px-2.5 py-0.5 rounded-lg bg-[#73C7A1] hover:bg-[#61B891] text-white font-bold text-[11px] flex items-center gap-1 shadow-2xs">
+                    <span>+ สร้างโปรเจกต์ใหม่</span>
+                  </button>
+                </div>
+                <div id="shared-projects-pills" class="flex flex-wrap items-center gap-1.5 min-h-[36px]">
+                  <!-- Rendered dynamically by renderWorkspaceSwitcher() -->
+                </div>
+                <p class="text-[10px] text-[#559676] mt-1.5 leading-tight">
+                  สร้างโปรเจกต์และเชิญสมาชิกเข้าร่วมเพื่อทำงานและพูดคุยร่วมกันแบบแยกกลุ่ม
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ==================== SUBTLE GROUP CHAT ACTIVITY NOTICE (WHEN IN PRIVATE SPACE) ==================== -->
+          <div id="subtle-group-chat-notice" class="hidden mt-3 max-w-4xl mx-auto"></div>
+
+          <!-- ==================== REAL-TIME INCOMING PROJECT INVITES BANNER ==================== -->
+          <div id="incoming-invites-banner" class="hidden mt-3 max-w-4xl mx-auto p-3 rounded-2xl border-2 border-[#F48FB1] bg-gradient-to-r from-[#FFF0F6] via-[#FFFDF8] to-[#EBF4FF] shadow-sm text-left">
+            <!-- Rendered dynamically when invited to a Shared Project -->
+          </div>
+        </section>
+
+        <!-- ==================== CENTRAL SHARED PROJECT HUB & LIVE GROUP CHAT (ONLY VISIBLE IN SHARED PROJECTS) ==================== -->
+        <section id="shared-project-hub-section" class="hidden mx-4 sm:mx-6 mt-4 bg-gradient-to-r from-[#EBF4FF] via-[#FFFDF8] to-[#E9F7EF] border-2 border-[#6E94C7] rounded-2xl p-4 shadow-xs">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            
+            <!-- Left: Project Info & Member Management with Live Presence -->
+            <div class="lg:col-span-5 bg-white/95 border-2 border-[#DCE7F7] rounded-xl p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E9F7EF] border border-[#73C7A1] text-[#2E7D52] text-[10px] font-extrabold">
+                      🌐 โปรเจกต์กลุ่ม
+                    </span>
+                    <h2 id="active-project-title" class="font-cute font-bold text-base sm:text-lg text-[#3A5A8C] mt-1">
+                      ชื่อโปรเจกต์
+                    </h2>
+                    <p id="active-project-owner" class="text-[11px] text-[#6E88AD]">ผู้สร้าง: owner@gmail.com</p>
+                  </div>
+                  <button onclick="openProjectMembersModal()" class="retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                    <span>จัดการสมาชิก</span>
+                  </button>
+                  <button id="btn-collapse-active-project" onclick="collapseSharedProject()" class="hidden retro-btn bg-rose-500 hover:bg-rose-600 text-white border-rose-700 px-2.5 py-1.5 rounded-xl text-xs font-bold items-center gap-1 shrink-0">
+                    <i data-lucide="archive" class="w-3.5 h-3.5"></i><span>ยุบโปรเจกต์</span>
+                  </button>
+                </div>
+
+                <!-- Member Avatars / Badges with Live Status (Online in Project / Typing / Offline) -->
+                <div class="mt-3">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <p class="text-[11px] font-bold text-[#5B8FD9]">👥 สมาชิกในโปรเจกต์ & สถานะการใช้งาน:</p>
+                  </div>
+                  <div id="active-project-members-badges" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto pr-1"></div>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-[#DCE7F7] flex items-center justify-between text-[11px]">
+                <span class="text-[#6E88AD]">สถานะจะแสดงเฉพาะสมาชิกที่เปิดหน้าโปรเจกต์นี้</span>
+                <button onclick="switchToPrivateSpace()" class="text-[#5B3E9E] font-bold hover:underline">
+                  🔒 กลับพื้นที่ส่วนตัว
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Central Live Group Chat Box -->
+            <div class="lg:col-span-7 bg-white border-2 border-[#B8D2F8] rounded-xl p-3.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-[#DCE7F7] pb-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-[#8BB8F8] text-white flex items-center justify-center text-sm">💬</span>
+                  <div>
+                    <h3 class="font-cute font-bold text-sm text-[#3A5A8C]">ห้องสนทนากลุ่ม (Team Chat)</h3>
+                    <p class="text-[10px] text-[#6E88AD]">พูดคุย นัดหมาย และอัปเดตความคืบหน้างานร่วมกับสมาชิก</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold">● ออนไลน์</span>
+              </div>
+
+              <!-- Chat Messages Feed -->
+              <div id="project-chat-messages" class="h-40 overflow-y-auto space-y-2 pr-1 py-1 bg-[#F8FBFF] rounded-xl p-2.5 border border-[#E6EFFB]">
+                <!-- Chat messages rendered dynamically -->
+              </div>
+
+              <!-- Live Typing Indicator Bar -->
+              <div id="project-typing-indicator" class="hidden px-2 pt-1 text-[11px] font-bold text-[#5B8FD9] flex items-center gap-1.5">
+                <span class="inline-flex gap-0.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#5B8FD9] animate-bounce"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#5B8FD9] animate-bounce" style="animation-delay: 0.15s;"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#5B8FD9] animate-bounce" style="animation-delay: 0.3s;"></span>
+                </span>
+                <span id="project-typing-text">กำลังพิมพ์ข้อความ...</span>
+              </div>
+
+              <!-- Send Chat Input -->
+              <form onsubmit="sendProjectChatMessage(event)" class="mt-2 flex items-center gap-2">
+                <input type="text" id="input-project-chat" oninput="handleProjectChatTyping()" placeholder="พิมพ์ข้อความถึงสมาชิกในกลุ่ม..." class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-xs font-medium" />
+                <button type="submit" class="retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0">
+                  <span>ส่ง</span>
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== MAIN WORKSPACE ZONES ==================== -->
+        <div id="zones-container" class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-[#FFFDF8]">
+
+          <!-- ================================================================ -->
+          <!-- LEFT COLUMN: NOTES VAULT + IMAGE GALLERY + WATCHLIST             -->
+          <!-- ================================================================ -->
+          <div id="zone-left-column" class="lg:col-span-6 flex flex-col gap-5">
+
+            <!-- ZONE 1A: NOTES & KNOWLEDGE VAULT -->
+            <section id="zone-notes" class="flex flex-col gap-3.5">
+              
+              <div class="bg-[#F2F7FF] border-2 border-[#B8D2F8] rounded-2xl p-3.5 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#8BB8F8] border-2 border-[#5B8FD9] text-white flex items-center justify-center shadow-2xs">
+                      <i data-lucide="book-heart" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <h2 class="font-cute font-bold text-base sm:text-lg text-[#3A5A8C]">
+                        สมุดบันทึก & คลังข้อมูล
+                      </h2>
+                      <p class="text-[11px] text-[#6E88AD]">จดบันทึก แนบรูปภาพ และส่งออกไฟล์ข้อความได้ทันที</p>
+                    </div>
+                  </div>
+
+                  <button onclick="openNoteModal()" class="retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>สร้างโน้ตใหม่</span>
+                  </button>
+                </div>
+
+                <!-- Search & Pin Filter -->
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                  <div class="relative flex-1 min-w-[160px]">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-[#8A9BB5] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="notes-search" oninput="renderNotes()" placeholder="ค้นหาชื่อเรื่อง เนื้อหา หรือลิงก์..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-white border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none" />
+                  </div>
+                  <button onclick="togglePinnedOnly()" id="btn-pin-filter" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border-2 border-[#DCE7F7] text-[#6C7D96] hover:border-amber-300 flex items-center gap-1">
+                    <i data-lucide="pin" class="w-3.5 h-3.5 text-amber-500"></i>
+                    <span>ปักหมุด</span>
+                  </button>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div id="category-pills-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+              </div>
+
+              <!-- Notes Cards List -->
+              <div id="notes-list-container" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- ZONE 1B: IMAGE GALLERY & VAULT -->
+            <section id="zone-gallery" class="bg-[#F6F2FF] border-2 border-[#D4C9FF] rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#A78BFA] border-2 border-[#7C3AED] text-white flex items-center justify-center shadow-2xs">
+                    <i data-lucide="images" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-cute font-bold text-base sm:text-lg text-[#5B3E9E]">
+                      คลังรูปภาพ (Gallery)
+                    </h2>
+                    <p class="text-[11px] text-[#7D68C9]">อัปโหลดเก็บรูปภาพ ดูขนาดเต็ม และดาวน์โหลดลงเครื่อง</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <label class="cursor-pointer retro-btn bg-[#A78BFA] hover:bg-[#9370F7] text-white border-[#7C3AED] px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span>อัปโหลดรูป</span>
+                    <input type="file" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Drag & Drop Image Upload Area -->
+              <div id="gallery-dropzone" 
+                   ondragover="handleGalleryDragOver(event)" 
+                   ondragleave="handleGalleryDragLeave(event)" 
+                   ondrop="handleGalleryDrop(event)"
+                   class="border-2 border-dashed border-[#BFAEFB] bg-white/80 rounded-xl p-2.5 text-center transition-all flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-[#6B54B8] flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+                  ลากไฟล์รูปภาพมาวางที่นี่ หรือกดปุ่มอัปโหลดด้านบน
+                </span>
+                <button onclick="downloadAllGalleryImages()" class="px-2.5 py-1 rounded-lg bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#5B3E9E] text-[11px] font-bold shrink-0">
+                  ⬇️ ดาวน์โหลดทั้งหมด
+                </button>
+              </div>
+
+              <!-- Gallery Grid -->
+              <div id="gallery-grid-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- ZONE 1C: MOVIE & ANIME WATCHLIST VAULT -->
+            <section id="zone-watchlist" class="bg-[#FFF9EB] border-2 border-[#F5D68E] rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#F6C453] border-2 border-[#D49B27] text-white flex items-center justify-center shadow-2xs">
+                    <i data-lucide="clapperboard" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-cute font-bold text-base sm:text-lg text-[#9C6B14]">
+                      รายการหนัง & อนิเมะ
+                    </h2>
+                    <p class="text-[11px] text-[#B88428]">บันทึกรายชื่อเรื่อง ลิงก์รับชม และสถานะการดูค้างไว้</p>
+                  </div>
+                </div>
+
+                <button onclick="openMediaModal()" class="retro-btn bg-[#F6C453] hover:bg-[#EEB63B] text-white border-[#D49B27] px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>เพิ่มรายการ</span>
+                </button>
+              </div>
+
+              <!-- Search & Status Filter -->
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative flex-1 min-w-[150px]">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-[#B88428] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="media-search" oninput="renderMediaList()" placeholder="ค้นหาชื่อเรื่อง หรือรายละเอียด..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-white border-2 border-[#F5D68E] focus:border-[#D49B27] focus:outline-none" />
+                </div>
+                <select id="media-status-filter" onchange="renderMediaList()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border-2 border-[#F5D68E] text-[#9C6B14] focus:outline-none">
+                  <option value="all">📺 สถานะทั้งหมด</option>
+                  <option value="watching">▶️ กำลังรับชม</option>
+                  <option value="plan">📌 รอดู / รายการโปรด</option>
+                  <option value="completed">✅ รับชมจบแล้ว</option>
+                </select>
+              </div>
+
+              <!-- Media Category Filter Pills -->
+              <div id="media-category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+              <!-- Movie/Anime Cards List -->
+              <div id="media-list-container" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+            </section>
+
+          </div>
+
+          <!-- ================================================================ -->
+          <!-- RIGHT COLUMN: WRITABLE CALENDAR + SCHEDULE PLANNER               -->
+          <!-- ================================================================ -->
+          <div id="zone-right-column" class="lg:col-span-6 flex flex-col gap-5">
+
+            <!-- ZONE 2A: WRITABLE CALENDAR -->
+            <section id="zone-calendar" class="bg-[#FFF4F8] border-2 border-[#F7C6D9] rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3.5">
+              
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#F9B8D0] border-2 border-[#E57FA6] text-white flex items-center justify-center shadow-2xs">
+                    <i data-lucide="calendar-heart" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-cute font-bold text-base sm:text-lg text-[#9E476B]">
+                      ปฏิทิน & บันทึกประจำวัน
+                    </h2>
+                    <p class="text-[11px] text-[#B86A8B]">เลือกวันที่เพื่อจดบันทึก อารมณ์ และแนบรูปภาพประจำวัน</p>
+                  </div>
+                </div>
+
+                <!-- Month Navigation -->
+                <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border-2 border-[#F7C6D9]">
+                  <button onclick="changeMonth(-1)" class="p-1 rounded-lg hover:bg-pink-50 text-[#C94A7C]" title="เดือนก่อนหน้า">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <span id="calendar-month-label" class="font-cute font-bold text-xs sm:text-sm text-[#9E476B] min-w-[115px] text-center">
+                    ธันวาคม 2569
+                  </span>
+                  <button onclick="changeMonth(1)" class="p-1 rounded-lg hover:bg-pink-50 text-[#C94A7C]" title="เดือนถัดไป">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="jumpToTodayCalendar()" class="ml-1 px-2 py-0.5 rounded-lg bg-[#FFE3EE] hover:bg-[#FFD1E3] text-[#C94A7C] text-[11px] font-bold">
+                    วันนี้
+                  </button>
+                </div>
+              </div>
+
+              <!-- Calendar Weekday Header & Days Grid -->
+              <div class="bg-white rounded-2xl border-2 border-[#FAD8E6] p-2.5 sm:p-3 shadow-2xs">
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-[#B86A8B] mb-1.5">
+                  <div class="text-rose-400">อา.</div>
+                  <div>จ.</div>
+                  <div>อ.</div>
+                  <div>พ.</div>
+                  <div>พฤ.</div>
+                  <div>ศ.</div>
+                  <div class="text-sky-500">ส.</div>
+                </div>
+                <div id="calendar-days-grid" class="grid grid-cols-7 gap-1"></div>
+              </div>
+
+              <!-- Writable Memo Pad for Selected Day -->
+              <div class="bg-[#FFFDF8] border-2 border-[#F7C6D9] rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span id="selected-date-badge" class="px-2.5 py-1 rounded-xl bg-[#F9B8D0] text-white font-cute font-bold text-xs">
+                      📅 2 ธันวาคม 2026
+                    </span>
+                    <span id="day-memo-status" class="text-[11px] font-semibold text-[#8A9BB5]">บันทึกอัตโนมัติ</span>
+                  </div>
+
+                  <!-- Mood Selector -->
+                  <div class="flex items-center gap-1" id="mood-selector-bar">
+                    <button onclick="setDayMood('happy')" data-mood="happy" class="mood-btn w-7 h-7 rounded-lg border border-transparent hover:bg-pink-50 text-sm" title="มีความสุข">😊</button>
+                    <button onclick="setDayMood('focused')" data-mood="focused" class="mood-btn w-7 h-7 rounded-lg border border-transparent hover:bg-pink-50 text-sm" title="ตั้งใจ/ไฟแรง">🔥</button>
+                    <button onclick="setDayMood('chill')" data-mood="chill" class="mood-btn w-7 h-7 rounded-lg border border-transparent hover:bg-pink-50 text-sm" title="สบายๆ">🌿</button>
+                    <button onclick="setDayMood('sleepy')" data-mood="sleepy" class="mood-btn w-7 h-7 rounded-lg border border-transparent hover:bg-pink-50 text-sm" title="ง่วง/เหนื่อย">😴</button>
+                  </div>
+                </div>
+
+                <textarea id="day-memo-textarea" rows="3" oninput="autoSaveDayMemo()" placeholder="บันทึกเรื่องราวหรือโน้ตสำคัญของวันนี้..." class="w-full p-3 rounded-xl bg-white border-2 border-[#FAD8E6] focus:border-[#E57FA6] focus:outline-none text-xs sm:text-sm text-[#465369] leading-relaxed"></textarea>
+
+                <!-- Day Photo Attachment Preview -->
+                <div id="day-photo-box" class="hidden bg-white p-2.5 rounded-xl border border-[#FAD8E6] flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="day-photo-preview" src="" onclick="openLightboxBySrc(this.src, 'รูปภาพประจำวัน')" class="w-14 h-14 rounded-lg object-cover border border-[#F7C6D9] cursor-pointer shrink-0" />
+                    <div class="min-w-0">
+                      <p class="font-bold text-xs text-[#9E476B]">🖼️ รูปภาพประจำวัน</p>
+                      <p class="text-[10px] text-[#8A9BB5]">คลิกที่รูปเพื่อขยายขนาดเต็ม</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="downloadDayPhoto()" class="px-2.5 py-1 rounded-lg bg-[#FFE3EE] hover:bg-[#FFD1E3] text-[#C94A7C] text-[11px] font-bold">
+                      ⬇️ ดาวน์โหลด
+                    </button>
+                    <button onclick="removeDayPhoto()" class="p-1 rounded-lg hover:bg-rose-50 text-rose-400" title="ลบรูปภาพ">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div class="flex items-center gap-1.5">
+                    <label class="cursor-pointer px-2.5 py-1 rounded-xl bg-[#FFE3EE] hover:bg-[#FFD1E3] text-[#C94A7C] text-xs font-bold inline-flex items-center gap-1">
+                      <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                      <span>+ แนบรูปภาพ</span>
+                      <input type="file" accept="image/*" class="hidden" onchange="handleDayPhotoUpload(event)" />
+                    </label>
+                    <button onclick="openTaskModal(state.selectedDate)" class="px-2.5 py-1 rounded-xl bg-[#E9F7EF] hover:bg-[#D5F0E2] text-[#2E7D52] text-xs font-bold inline-flex items-center gap-1">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>เพิ่มงานวันนี้</span>
+                    </button>
+                  </div>
+
+                  <button onclick="clearDayMemo()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500">
+                    ล้างบันทึก
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ZONE 2B: SCHEDULE & TASK PLANNER -->
+            <section id="zone-schedule" class="bg-[#F2FBF7] border-2 border-[#B7ECD3] rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#73C7A1] border-2 border-[#4B9B76] text-white flex items-center justify-center shadow-2xs">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="font-cute font-bold text-base sm:text-lg text-[#2E7D52]">
+                        ตารางงาน & กิจกรรม
+                      </h2>
+                      <span id="schedule-thai-clock-badge" class="px-2 py-0.5 rounded-full bg-white border border-[#B7ECD3] text-[10px] font-bold text-[#2E7D52] tabular-nums">
+                        🇹🇭 19:30:00 น.
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-[#559676]">วางแผนช่วงเวลาและติดตามความคืบหน้าของงาน</p>
+                  </div>
+                </div>
+
+                <button onclick="openTaskModal()" class="retro-btn bg-[#73C7A1] hover:bg-[#61B891] text-white border-[#4B9B76] px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>เพิ่มตารางงาน</span>
+                </button>
+              </div>
+
+              <!-- Filter & Progress Bar -->
+              <div class="bg-white rounded-xl border border-[#B7ECD3] p-2.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <button id="sched-filter-selected" onclick="setScheduleFilter('selected')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#73C7A1] text-white">
+                      📅 วันที่เลือก
+                    </button>
+                    <button id="sched-filter-all" onclick="setScheduleFilter('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F3FBF7] text-[#2E7D52] border border-[#B7ECD3]">
+                      📋 งานทั้งหมด
+                    </button>
+                  </div>
+                  <span id="schedule-progress-text" class="text-[11px] font-extrabold text-[#2E7D52]">สำเร็จ 0 / 0 งาน (0%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#E9F7EF] rounded-full overflow-hidden border border-[#B7ECD3]">
+                  <div id="schedule-progress-bar" class="h-full bg-gradient-to-r from-[#73C7A1] to-[#4B9B76] transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Schedule Cards List -->
+              <div id="schedule-list-container" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+            </section>
+
+          </div>
+
+        </div>
+
+        <!-- Bottom Status Footer inside Retro Window -->
+        <div class="bg-[#F6FAFF] border-t-2 border-[#DCE7F7] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 bg-[#E9F7EF] border border-[#A3D9B8] text-[#2E7D52] px-3 py-1 rounded-lg font-semibold">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span id="window-status-msg">ระบบพร้อมใช้งาน • บันทึกข้อมูลอัตโนมัติ</span>
+          </div>
+          <div class="font-cute font-bold text-[#6E94C7] text-[11px]">
+            สมุดบันทึก ♡
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== RIGHT DESKTOP WIDGETS ==================== -->
+      <aside class="xl:col-span-2 flex xl:flex-col flex-wrap items-center justify-center gap-4 pt-2">
+        
+        <!-- Desktop Pastel Category Folders -->
+        <div id="desktop-category-folders" class="flex xl:flex-col flex-wrap items-center justify-center gap-3"></div>
+
+        <!-- ปุ่มควบคุมโพสต์อิทอิสระ -->
+        <div class="flex flex-col items-center gap-1.5 mt-1">
+          <button onclick="openStickyModal()" class="retro-btn bg-[#FFF7D6] hover:bg-[#FEF0B8] border-[#D4A024] text-[#6E5D28] px-3 py-1.5 rounded-xl font-cute font-bold text-xs flex items-center gap-1.5 shadow-2xs">
+            <span>📌</span>
+            <span>+ เพิ่มโพสต์อิท</span>
+          </button>
+          <button onclick="resetStickyPositions()" class="text-[10px] font-bold text-[#6E88AD] hover:text-[#3A5A8C] bg-white/80 px-2.5 py-0.5 rounded-full border border-[#DCE7F7]" title="จัดเรียงโพสต์อิทกลับมามุมขวา">
+            จัดเรียงโพสต์อิท
+          </button>
+        </div>
+
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- ==================== FREE-DRAGGABLE STICKY NOTES LAYER ==================== -->
+  <div id="free-sticky-notes-layer"></div>
+
+  <!-- ==================== RETRO OS BOTTOM TASKBAR ==================== -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 h-11 bg-gradient-to-r from-[#B8D4FA] via-[#CFE2FF] to-[#FFD6E6] border-t-2 border-[#6E94C7] px-3 flex items-center justify-between select-none shadow-md">
+    
+    <!-- Left: Start Button & Quick App Icons -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button onclick="toggleStartMenu()" class="h-8 px-3 rounded-lg bg-[#FFFDF8] hover:bg-blue-50 border-2 border-[#6E94C7] shadow-2xs flex items-center gap-1.5 font-cute font-bold text-xs sm:text-sm text-[#3A5A8C] active:translate-y-0.5 transition-all">
+        <span class="text-sm">🐰</span>
+        <span>เมนู</span>
+      </button>
+
+      <div class="h-5 w-[1.5px] bg-[#8BB8F8] mx-0.5"></div>
+
+      <button onclick="restoreMainWindow(); setZoneMode('notes');" class="h-8 px-2.5 rounded-lg bg-white/85 hover:bg-white border border-[#6E94C7] flex items-center gap-1.5 text-xs font-bold text-[#4A6B9C]" title="เปิดสมุดบันทึก">
+        <span>📝</span>
+        <span class="hidden md:inline">สมุดบันทึก</span>
+      </button>
+
+      <button onclick="restoreMainWindow(); setZoneMode('gallery');" class="h-8 px-2.5 rounded-lg bg-white/85 hover:bg-white border border-[#6E94C7] flex items-center gap-1.5 text-xs font-bold text-[#6B54B8]" title="เปิดคลังรูปภาพ">
+        <span>🖼️</span>
+        <span class="hidden md:inline">คลังรูปภาพ</span>
+      </button>
+
+      <button onclick="restoreMainWindow(); setZoneMode('watchlist');" class="h-8 px-2.5 rounded-lg bg-white/85 hover:bg-white border border-[#6E94C7] flex items-center gap-1.5 text-xs font-bold text-[#9C6B14]" title="เปิดรายการหนังและอนิเมะ">
+        <span>🎬</span>
+        <span class="hidden md:inline">หนัง/อนิเมะ</span>
+      </button>
+
+      <button onclick="restoreMainWindow(); setZoneMode('calendar');" class="h-8 px-2.5 rounded-lg bg-white/85 hover:bg-white border border-[#6E94C7] flex items-center gap-1.5 text-xs font-bold text-[#9E476B]" title="เปิดปฏิทิน">
+        <span>📅</span>
+        <span class="hidden md:inline">ปฏิทิน</span>
+      </button>
+
+      <button onclick="restoreMainWindow(); setZoneMode('schedule');" class="relative h-8 px-2.5 rounded-lg bg-white/85 hover:bg-white border border-[#6E94C7] flex items-center gap-1.5 text-xs font-bold text-[#2E7D52]" title="เปิดตารางงาน">
+        <span>⏰</span>
+        <span class="hidden md:inline">ตารางงาน</span>
+        <span id="taskbar-pending-badge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF7AA8] border border-white text-white text-[10px] font-bold flex items-center justify-center">
+          0
+        </span>
+      </button>
+    </div>
+
+    <!-- Right: System Tray & Live Clock -->
+    <div class="flex items-center gap-2.5 text-[#35527A]">
+      <div class="hidden sm:flex items-center gap-2 text-xs font-bold bg-white/65 px-2.5 py-1 rounded-lg border border-[#8BB8F8]">
+        <i data-lucide="wifi" class="w-3.5 h-3.5 text-[#5B8FD9]"></i>
+        <i data-lucide="heart" class="w-3.5 h-3.5 text-[#E57FA6] fill-[#E57FA6]"></i>
+        <span>🇹🇭 เวลาไทย</span>
+      </div>
+      <div class="bg-white/95 border border-[#6E94C7] px-2.5 py-0.5 rounded-lg text-right leading-tight">
+        <div id="taskbar-time" class="text-[11px] font-extrabold text-[#35527A] tabular-nums">19:30:00 น.</div>
+        <div id="taskbar-date" class="text-[9px] font-semibold text-[#6E88AD]">2 ธ.ค. 2026</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Start Menu Popup -->
+  <div id="start-menu-popup" class="fixed bottom-12 left-3 z-50 hidden w-64 retro-window p-3">
+    <div class="bg-gradient-to-r from-[#8BB8F8] to-[#F9B8D0] text-white font-cute font-bold text-sm px-3 py-2 rounded-xl mb-2 flex items-center gap-2">
+      <span>✨</span>
+      <span>เมนูทางลัด</span>
+    </div>
+    <div class="space-y-1 text-xs font-bold text-[#465369]">
+      <!-- แสดงปุ่ม Admin Center เฉพาะบัญชีผู้ดูแลที่เข้าสู่ระบบแล้ว -->
+      <button id="startmenu-cloud-btn" onclick="openCloudSettingsIfAuthorized(); toggleStartMenu();" class="hidden w-full px-3 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] flex items-center gap-2.5 text-left text-[#0369A1]">
+        <i data-lucide="cloud-cog" class="w-4 h-4 text-[#0284C7]"></i>
+        <span>เปิดหน้า Admin Center</span>
+      </button>
+      <button onclick="switchToPrivateSpace(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#F3EFFF] hover:bg-[#E9E2FF] flex items-center gap-2.5 text-left text-[#5B3E9E]">
+        <i data-lucide="lock" class="w-4 h-4 text-[#7C3AED]"></i>
+        <span>พื้นที่ส่วนตัวของฉัน</span>
+      </button>
+      <button onclick="openCreateProjectModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#E9F7EF] hover:bg-[#D5F0E2] flex items-center gap-2.5 text-left text-[#2E7D52]">
+        <i data-lucide="folder-plus" class="w-4 h-4 text-[#2E7D52]"></i>
+        <span>+ สร้างโปรเจกต์กลุ่มใหม่</span>
+      </button>
+      <button onclick="openAuthModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#EBF4FF] hover:bg-[#DCEBFF] flex items-center gap-2.5 text-left text-[#3A5A8C]">
+        <i data-lucide="user-check" class="w-4 h-4 text-[#5B8FD9]"></i>
+        <span>บัญชีผู้ใช้งาน / สลับอีเมล</span>
+      </button>
+      <button onclick="openStickyModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-[#FFF7D6] flex items-center gap-2.5 text-left text-[#6E5D28]">
+        <i data-lucide="sticky-note" class="w-4 h-4 text-amber-500"></i>
+        <span>เพิ่มกระดาษโพสต์อิท</span>
+      </button>
+      <button onclick="openNoteModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-[#EBF4FF] flex items-center gap-2.5 text-left">
+        <i data-lucide="file-plus-2" class="w-4 h-4 text-[#5B8FD9]"></i>
+        <span>สร้างบันทึกใหม่</span>
+      </button>
+      <button onclick="openMediaModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-[#FFF9EB] flex items-center gap-2.5 text-left text-[#9C6B14]">
+        <i data-lucide="clapperboard" class="w-4 h-4 text-[#D97706]"></i>
+        <span>เพิ่มรายการหนัง / อนิเมะ</span>
+      </button>
+      <label class="cursor-pointer w-full px-3 py-2 rounded-xl hover:bg-[#F3EFFF] flex items-center gap-2.5 text-left text-[#6B54B8]">
+        <i data-lucide="image-plus" class="w-4 h-4"></i>
+        <span>อัปโหลดรูปภาพเข้าคลัง</span>
+        <input type="file" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event); toggleStartMenu();" />
+      </label>
+      <button onclick="openTaskModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-[#E9F7EF] flex items-center gap-2.5 text-left">
+        <i data-lucide="calendar-plus" class="w-4 h-4 text-[#4B9B76]"></i>
+        <span>เพิ่มตารางงานใหม่</span>
+      </button>
+      <button onclick="openModal('modal-backup'); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center gap-2.5 text-left">
+        <i data-lucide="download" class="w-4 h-4 text-[#6E88AD]"></i>
+        <span>สำรองข้อมูล & กู้คืน (.json)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal: Create New Shared Group Project -->
+  <div id="modal-create-project" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span class="font-cute font-bold text-sm text-[#35527A]">🌐 สร้างโปรเจกต์กลุ่มใหม่</span>
+        <button onclick="closeModal('modal-create-project')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs overflow-y-auto text-[#465369]">
+        <div class="p-3 rounded-2xl bg-[#E9F7EF] border-2 border-[#73C7A1] space-y-1">
+          <p class="font-cute font-bold text-sm text-[#2E7D52]">พื้นที่ทำงานร่วมกันแบบแยกกลุ่ม</p>
+          <p class="text-[11px] text-[#3B6E52]">แต่ละโปรเจกต์จะมีห้องแชท สมุดบันทึก ปฏิทิน ตารางงาน คลังภาพ และรายการหนังแยกจากพื้นที่ส่วนตัวโดยสมบูรณ์</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#3A5A8C] mb-1">ชื่อโปรเจกต์ *</label>
+          <input type="text" id="input-new-project-name" placeholder="เช่น โปรเจกต์กลุ่ม, แพลนทริปเที่ยว, ทีมอ่านหนังสือ" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-bold text-[#3A5A8C]" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#3A5A8C] mb-1">คำอธิบาย (ไม่บังคับ)</label>
+          <input type="text" id="input-new-project-desc" placeholder="รายละเอียดสั้นๆ เกี่ยวกับโปรเจกต์นี้" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-xs" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#3A5A8C] mb-1">เชิญสมาชิกเข้าร่วม (ระบุอีเมลคั่นด้วยเครื่องหมาย , ได้)</label>
+          <input type="text" id="input-new-project-invites" placeholder="member1@gmail.com, member2@gmail.com" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#A3D9B8] focus:border-[#4B9B76] focus:outline-none text-xs font-semibold" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-create-project')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">ยกเลิก</button>
+          <button type="button" onclick="createNewSharedProject()" class="retro-btn bg-[#73C7A1] hover:bg-[#61B891] text-white border-[#4B9B76] px-4 py-2 rounded-xl font-bold">
+            สร้างโปรเจกต์
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Project Members & Invite Friends to Active Project -->
+  <div id="modal-project-members" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span class="font-cute font-bold text-sm text-[#35527A]">👥 จัดการสมาชิกในโปรเจกต์</span>
+        <button onclick="closeModal('modal-project-members')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs overflow-y-auto text-[#465369]">
+        <div id="project-invite-panel" class="p-3.5 rounded-2xl bg-[#EBF4FF] border-2 border-[#8BB8F8] space-y-2">
+          <p class="font-cute font-bold text-sm text-[#3A5A8C]">✉️ เชิญสมาชิกเข้าสู่โปรเจกต์: <span id="modal-members-project-name" class="underline"></span></p>
+          <div class="flex gap-2">
+            <input type="email" id="input-add-project-member-email" placeholder="กรอกอีเมลสมาชิก เช่น friend@gmail.com" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-[#B8D2F8] focus:border-[#5B8FD9] focus:outline-none text-xs font-bold" />
+            <button type="button" onclick="inviteMemberToActiveProject()" class="retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] px-3 py-2 rounded-xl font-bold shrink-0">
+              + ส่งคำเชิญ
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="font-bold text-[#3A5A8C]">📋 รายชื่อสมาชิกทั้งหมด:</p>
+          <div id="active-project-members-detail-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Incoming Project Invites Inbox -->
+  <div id="modal-inbox-invites" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span class="font-cute font-bold text-sm text-[#35527A]">💌 คำเชิญเข้าร่วมโปรเจกต์</span>
+        <button onclick="closeModal('modal-inbox-invites')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs overflow-y-auto text-[#465369]">
+        <p class="text-[11px] text-[#6E88AD]">รายการคำเชิญเข้าร่วมโปรเจกต์กลุ่มที่ส่งมายังอีเมลของคุณ</p>
+        <div id="modal-inbox-invites-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Cloud Sync Setup (Restricted to pcx1tv123@gmail.com) -->
+  <div id="modal-cloud" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span class="font-cute font-bold text-sm text-[#35527A]">☁️ ตั้งค่าการเชื่อมต่อระบบ Cloud (Admin Only)</span>
+        <button onclick="closeModal('modal-cloud')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs overflow-y-auto text-[#465369]">
+        <div class="p-3.5 rounded-2xl bg-[#E9F7EF] border-2 border-[#73C7A1] space-y-1">
+          <p class="font-cute font-bold text-sm text-[#2E7D52]">🔐 การตั้งค่าฐานข้อมูลหลัก (Firebase Firestore)</p>
+          <p class="leading-relaxed">หน้าต่างนี้สงวนสิทธิ์เฉพาะผู้ดูแลระบบ (<b>pcx1tv123@gmail.com</b>) สำหรับกำหนดค่าการเชื่อมต่อฐานข้อมูลกลางของเว็บไซต์</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#3A5A8C] mb-1">รหัสห้องซิงก์หลัก (Room ID)</label>
+          <input type="text" id="input-cloud-room" placeholder="ระบุรหัสห้องหรือเว้นว่างไว้เพื่อใช้ตามอีเมล" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-bold text-[#3A5A8C]" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#3A5A8C] mb-1">Firebase Config (JSON)</label>
+          <textarea id="input-firebase-config" rows="5" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none font-mono text-[11px] bg-white"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="disconnectCloudSync()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold">
+            รีเซ็ตค่าเริ่มต้น
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('modal-cloud')" class="px-4 py-1.5 rounded-xl bg-slate-100 font-bold">ปิด</button>
+            <button type="button" onclick="saveAndConnectCloud()" class="retro-btn bg-[#73C7A1] text-white border-[#4B9B76] px-4 py-1.5 rounded-xl font-bold">
+              บันทึกการตั้งค่า
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 0. Modal: Email Sign-In & Account Switcher -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span class="font-cute font-bold text-sm text-[#35527A]">📧 จัดการบัญชีผู้ใช้งาน</span>
+        <button onclick="closeModal('modal-auth')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs overflow-y-auto">
+        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-[#EBF4FF] to-[#FFF0F6] border-2 border-[#B8D2F8] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-[#6E88AD]">บัญชีที่กำลังใช้งาน:</p>
+            <p id="auth-current-email-display" class="font-cute font-bold text-sm text-[#3A5A8C] truncate">ผู้เยี่ยมชม (Guest)</p>
+          </div>
+          <button id="btn-logout-email" onclick="logoutEmailAccount()" class="hidden px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-500 border border-rose-200 font-bold shrink-0">
+            ออกจากระบบ
+          </button>
+        </div>
+
+        <div class="space-y-2.5 bg-white p-3.5 rounded-2xl border-2 border-[#DCE7F7]">
+          <p class="font-cute font-bold text-sm text-[#3A5A8C]">✨ เปลี่ยนบัญชีหรือลงทะเบียนอีเมล</p>
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">อีเมล (Email) *</label>
+            <input type="email" id="input-auth-email" placeholder="name@gmail.com" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">รหัสผ่านบัญชี (Password) *</label>
+            <input type="password" id="input-auth-password" minlength="4" placeholder="กรอกรหัสผ่านของอีเมลนี้ (ขั้นต่ำ 4 ตัวอักษร)" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">ชื่อที่แสดง (ไม่บังคับ)</label>
+            <input type="text" id="input-auth-displayname" placeholder="ระบุชื่อที่ต้องการแสดง" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm" />
+          </div>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-[11px] text-[#6E88AD]">
+            <input type="checkbox" id="input-auth-remember" checked class="rounded text-[#5B8FD9]" />
+            <span>จดจำบัญชีนี้ไว้กับเครื่องนี้</span>
+          </label>
+          <button onclick="loginWithEmail()" class="w-full retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>ยืนยันรหัสผ่านและเข้าสู่ระบบ</span>
+          </button>
+        </div>
+
+        <div id="saved-accounts-section" class="space-y-2">
+          <p class="font-bold text-[#5B8FD9]">📂 บัญชีที่จดจำไว้ในเครื่องนี้</p>
+          <div id="saved-accounts-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Modal: Create / Edit Note & Knowledge Vault Item -->
+  <div id="modal-note" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/40 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span id="modal-note-title" class="font-cute font-bold text-sm text-[#35527A]">📝 สร้างบันทึกใหม่</span>
+        <button onclick="closeModal('modal-note')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs overflow-y-auto">
+        <div>
+          <label class="block font-bold text-[#5B8FD9] mb-1">หัวข้อบันทึก *</label>
+          <input type="text" id="input-note-title" placeholder="เช่น สรุปการประชุม, ไอเดียงาน, บันทึกช่วยจำ" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-semibold" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">หมวดหมู่</label>
+            <select id="input-note-category" class="w-full px-3 py-2 rounded-xl border-2 border-[#DCE7F7] bg-white text-sm">
+              <option value="dreams">☁️ ไอเดีย & แรงบันดาลใจ</option>
+              <option value="diary">🌸 บันทึกทั่วไป</option>
+              <option value="vault">🔐 ข้อมูลสำคัญ & ลิงก์</option>
+              <option value="study">🌿 การเรียน & การทำงาน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">ลิงก์อ้างอิง (ไม่บังคับ)</label>
+            <input type="url" id="input-note-link" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border-2 border-[#DCE7F7] text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#5B8FD9] mb-1">รายละเอียด</label>
+          <textarea id="input-note-content" rows="4" placeholder="พิมพ์เนื้อหาที่ต้องการบันทึก..." class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm leading-relaxed"></textarea>
+        </div>
+
+        <!-- แนบรูปภาพหลายรูปในโน้ต -->
+        <div class="bg-[#F6F2FF] p-3 rounded-xl border border-[#D4C9FF] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[#5B3E9E]">🖼️ รูปภาพแนบ</span>
+            <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-[#A78BFA] text-[#5B3E9E] font-bold hover:bg-purple-50">
+              + เพิ่มรูปภาพ
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleNoteModalImageSelect(event)" />
+            </label>
+          </div>
+          <div id="note-modal-images-preview" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- เช็กลิสต์ย่อยในโน้ต -->
+        <div class="bg-[#F6FAFF] p-3 rounded-xl border border-[#DCE7F7] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[#5B8FD9]">☑️ รายการย่อย (Checklist)</span>
+            <button type="button" onclick="addChecklistInputRow()" class="px-2 py-0.5 rounded-lg bg-white border border-[#8BB8F8] text-[#5B8FD9] font-bold hover:bg-blue-50">
+              + เพิ่มรายการ
+            </button>
+          </div>
+          <div id="note-checklist-inputs" class="space-y-1.5"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-[#465369]">
+            <input type="checkbox" id="input-note-pinned" class="w-4 h-4 rounded text-[#5B8FD9]" />
+            <span>📌 ปักหมุดไว้ด้านบน</span>
+          </label>
+          <div class="flex gap-2">
+            <button onclick="closeModal('modal-note')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">ยกเลิก</button>
+            <button onclick="saveNote()" class="retro-btn bg-[#8BB8F8] text-white border-[#5B8FD9] px-4 py-2 rounded-xl font-bold">บันทึก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Modal: Add / Edit Sticky Note -->
+  <div id="modal-sticky" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/40 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-sm w-full overflow-hidden">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between">
+        <span id="modal-sticky-title" class="font-cute font-bold text-sm text-[#35527A]">📌 จัดการโพสต์อิท</span>
+        <button onclick="closeModal('modal-sticky')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-[#5B8FD9] mb-1">ข้อความ *</label>
+          <textarea id="input-sticky-text" rows="4" placeholder="พิมพ์ข้อความเตือนความจำสั้นๆ..." class="w-full p-3 rounded-xl bg-[#FFF7D6] border-2 border-[#E5CE7B] font-cute font-bold text-sm text-[#6E5D28] focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">สีกระดาษ</label>
+            <select id="input-sticky-color" class="w-full px-2.5 py-2 rounded-xl border-2 border-[#DCE7F7] bg-white font-bold text-xs">
+              <option value="yellow">💛 เหลือง</option>
+              <option value="pink">🩷 ชมพู</option>
+              <option value="blue">🩵 ฟ้า</option>
+              <option value="mint">💚 เขียวมินต์</option>
+              <option value="lavender">💜 ม่วง</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">องศาการวาง</label>
+            <select id="input-sticky-rotate" class="w-full px-2.5 py-2 rounded-xl border-2 border-[#DCE7F7] bg-white font-bold text-xs">
+              <option value="2">เอียงขวา (+2°)</option>
+              <option value="-2">เอียงซ้าย (-2°)</option>
+              <option value="0">ตั้งตรง (0°)</option>
+              <option value="4">เอียงขวามาก (+4°)</option>
+              <option value="-4">เอียงซ้ายมาก (-4°)</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-[#6E88AD] bg-[#F2F7FF] px-3 py-1.5 rounded-lg border border-[#DCE7F7]">
+          สามารถลากโพสต์อิทเพื่อย้ายตำแหน่งบนหน้าจอได้อย่างอิสระ
+        </p>
+
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" id="btn-delete-sticky" onclick="deleteCurrentSticky()" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold">
+            🗑️ ลบโพสต์อิท
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button onclick="closeModal('modal-sticky')" class="px-3 py-1.5 rounded-xl bg-slate-100 font-bold">ยกเลิก</button>
+            <button onclick="saveStickyNote()" class="retro-btn bg-[#FDE89E] text-[#6E5D28] border-[#C49F35] px-4 py-1.5 rounded-xl font-bold">บันทึก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Modal: Read Full Note & Download Attached Images -->
+  <div id="modal-read-note" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-xl w-full overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between">
+        <span id="read-note-category-badge" class="font-cute font-bold text-xs text-[#35527A]">📄 รายละเอียดบันทึก</span>
+        <div class="flex items-center gap-1.5">
+          <button id="read-note-export-btn" class="px-2.5 py-1 rounded-lg bg-white border border-[#6E94C7] text-[#5B8FD9] font-bold text-xs flex items-center gap-1 hover:bg-blue-50">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>ส่งออก .txt</span>
+          </button>
+          <button id="read-note-edit-btn" class="px-2.5 py-1 rounded-lg bg-[#FFF7D6] border border-[#6E94C7] text-[#6E5D28] font-bold text-xs flex items-center gap-1 hover:bg-amber-100">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span>แก้ไข</span>
+          </button>
+          <button onclick="closeModal('modal-read-note')" class="w-6 h-6 rounded bg-[#FFD6E5] border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+      <div id="read-note-body" class="p-5 overflow-y-auto space-y-4 bg-white"></div>
+    </div>
+  </div>
+
+  <!-- 3. Modal: Lightbox Full Image Preview + Download Image -->
+  <div id="modal-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1E293B]/75 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-3xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between">
+        <span id="lightbox-title" class="font-cute font-bold text-xs sm:text-sm text-[#35527A] truncate pr-2">🖼️ แสดงภาพขนาดเต็ม</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="lightbox-download-btn" class="retro-btn bg-[#8BB8F8] text-white border-[#5B8FD9] px-3 py-1 rounded-lg font-bold text-xs flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>ดาวน์โหลดรูปภาพ</span>
+          </button>
+          <button onclick="closeModal('modal-lightbox')" class="w-7 h-7 rounded-lg bg-[#FFD6E5] border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="p-4 bg-[#FFFDF8] flex items-center justify-center overflow-auto max-h-[78vh]">
+        <img id="lightbox-img" src="" alt="Preview" class="max-w-full max-h-[72vh] rounded-xl border-2 border-[#DCE7F7] shadow-md object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Modal: Add / Edit Schedule Task -->
+  <div id="modal-task" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/40 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between">
+        <span id="modal-task-title" class="font-cute font-bold text-sm text-[#35527A]">⏰ เพิ่มตารางงาน</span>
+        <button onclick="closeModal('modal-task')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-[#2E7D52] mb-1">ชื่องาน / กิจกรรม *</label>
+          <input type="text" id="input-task-title" placeholder="เช่น ประชุมทีม, อ่านหนังสือ, ส่งรายงาน" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#B7ECD3] focus:border-[#4B9B76] focus:outline-none text-sm font-semibold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-[#2E7D52] mb-1">วันที่</label>
+            <input type="date" id="input-task-date" class="w-full px-3 py-2 rounded-xl border-2 border-[#B7ECD3] text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#2E7D52] mb-1">ระดับความสำคัญ</label>
+            <select id="input-task-priority" class="w-full px-3 py-2 rounded-xl border-2 border-[#B7ECD3] bg-white text-sm">
+              <option value="high">🔥 สำคัญมาก</option>
+              <option value="normal" selected>✨ ปกติ</option>
+              <option value="chill">🌿 ทั่วไป</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-[#2E7D52] mb-1">ช่วงเวลา</label>
+            <select id="input-task-period" class="w-full px-2.5 py-2 rounded-xl border-2 border-[#B7ECD3] bg-white text-xs font-bold">
+              <option value="morning">🌅 เช้า</option>
+              <option value="afternoon">☀️ บ่าย</option>
+              <option value="evening">🌙 เย็น/ค่ำ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#2E7D52] mb-1">เวลาเริ่ม</label>
+            <input type="time" id="input-task-start" value="09:00" class="w-full px-2.5 py-2 rounded-xl border-2 border-[#B7ECD3] text-xs" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#2E7D52] mb-1">เวลาสิ้นสุด</label>
+            <input type="time" id="input-task-end" value="10:30" class="w-full px-2.5 py-2 rounded-xl border-2 border-[#B7ECD3] text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#2E7D52] mb-1">หมายเหตุ (ไม่บังคับ)</label>
+          <input type="text" id="input-task-note" placeholder="สถานที่หรือรายละเอียดเพิ่มเติม..." class="w-full px-3.5 py-2 rounded-xl border-2 border-[#B7ECD3] text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('modal-task')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">ยกเลิก</button>
+          <button onclick="saveTask()" class="retro-btn bg-[#73C7A1] text-white border-[#4B9B76] px-4 py-2 rounded-xl font-bold">บันทึกตารางงาน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Modal: Edit Profile & Custom Avatar -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/40 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between">
+        <span class="font-cute font-bold text-sm text-[#35527A]">🎀 ตั้งค่าโปรไฟล์</span>
+        <button onclick="closeModal('modal-profile')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="flex items-center gap-3 bg-[#EBF4FF] p-3 rounded-xl border border-[#B8D2F8]">
+          <div id="modal-avatar-preview" class="w-14 h-14 rounded-full bg-white border-2 border-[#6E94C7] overflow-hidden flex items-center justify-center shrink-0"></div>
+          <div class="space-y-1.5">
+            <label class="cursor-pointer inline-flex items-center gap-1.5 retro-btn px-3 py-1 rounded-lg font-bold text-[#4A6B9C]">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>อัปโหลดรูปโปรไฟล์</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+            </label>
+            <button type="button" onclick="resetProfileAvatar()" class="block text-[11px] text-rose-500 font-bold hover:underline">
+              ใช้รูปโปรไฟล์เริ่มต้น
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#5B8FD9] mb-1">ชื่อสมุดบันทึก</label>
+          <input type="text" id="input-profile-name" class="w-full px-3 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#5B8FD9] mb-1">คำอธิบายย่อย</label>
+          <input type="text" id="input-profile-handle" class="w-full px-3 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#5B8FD9] mb-1">คำแนะนำตัว</label>
+          <textarea id="input-profile-bio" rows="3" class="w-full px-3 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">ยกเลิก</button>
+          <button onclick="saveProfile()" class="retro-btn bg-[#F9B8D0] text-white border-[#E57FA6] px-4 py-2 rounded-xl font-bold">บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Modal: Add / Edit Movie & Anime Watchlist Item -->
+  <div id="modal-media" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/40 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span id="modal-media-title" class="font-cute font-bold text-sm text-[#35527A]">🎬 เพิ่มรายการหนัง / อนิเมะ</span>
+        <button onclick="closeModal('modal-media')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs overflow-y-auto">
+        <div>
+          <label class="block font-bold text-[#9C6B14] mb-1">ชื่อเรื่อง *</label>
+          <input type="text" id="input-media-title" placeholder="ระบุชื่อภาพยนตร์ อนิเมะ หรือซีรีส์" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5D68E] focus:border-[#D49B27] focus:outline-none text-sm font-semibold" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-[#9C6B14] mb-1">หมวดหมู่</label>
+            <select id="input-media-category" class="w-full px-3 py-2 rounded-xl border-2 border-[#F5D68E] bg-white text-sm font-semibold">
+              <option value="anime">🌸 อนิเมะ (Anime)</option>
+              <option value="movie">🍿 ภาพยนตร์ (Movie)</option>
+              <option value="series">📺 ซีรีส์ (Series)</option>
+              <option value="cartoon">🧸 การ์ตูน / อื่นๆ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#9C6B14] mb-1">สถานะการรับชม</label>
+            <select id="input-media-status" class="w-full px-3 py-2 rounded-xl border-2 border-[#F5D68E] bg-white text-sm font-semibold">
+              <option value="watching">▶️ กำลังรับชม</option>
+              <option value="plan">📌 รอดู / รายการโปรด</option>
+              <option value="completed">✅ รับชมจบแล้ว</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#9C6B14] mb-1">ลิงก์รับชม (URL)</label>
+          <input type="url" id="input-media-link" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5D68E] focus:border-[#D49B27] focus:outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-[#9C6B14] mb-1">ตอนล่าสุดที่รับชม</label>
+            <input type="text" id="input-media-episode" placeholder="เช่น ตอนที่ 12, SS2 EP.4" class="w-full px-3 py-2 rounded-xl border-2 border-[#F5D68E] text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#9C6B14] mb-1">คะแนน</label>
+            <select id="input-media-rating" class="w-full px-3 py-2 rounded-xl border-2 border-[#F5D68E] bg-white text-sm">
+              <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+              <option value="4">⭐⭐⭐⭐ (4/5)</option>
+              <option value="3" selected>⭐⭐⭐ (3/5)</option>
+              <option value="2">⭐⭐ (2/5)</option>
+              <option value="1">⭐ (1/5)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Optional Poster / Cover Image Upload -->
+        <div class="bg-[#FFF9EB] p-3 rounded-xl border border-[#F5D68E] flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="media-cover-preview" class="w-12 h-12 rounded-xl bg-white border border-[#D49B27] flex items-center justify-center overflow-hidden shrink-0 text-xl">
+              🎬
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-[#9C6B14]">รูปภาพปก (ไม่บังคับ)</p>
+              <p class="text-[10px] text-[#B88428]">อัปโหลดภาพโปสเตอร์ประกอบรายการ</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-white border border-[#D49B27] text-[#9C6B14] font-bold text-[11px] hover:bg-amber-50">
+              + เลือกรูป
+              <input type="file" accept="image/*" class="hidden" onchange="handleMediaCoverUpload(event)" />
+            </label>
+            <button type="button" onclick="clearTempMediaCover()" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-500 font-bold text-[11px]" title="ลบรูปปก">✕</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#9C6B14] mb-1">บันทึกเพิ่มเติม / รีวิว</label>
+          <textarea id="input-media-note" rows="2" placeholder="ระบุแนวเรื่องหรือโน้ตสั้นๆ..." class="w-full px-3.5 py-2 rounded-xl border-2 border-[#F5D68E] focus:border-[#D49B27] focus:outline-none text-sm"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('modal-media')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">ยกเลิก</button>
+          <button onclick="saveMediaItem()" class="retro-btn bg-[#F6C453] text-white border-[#D49B27] px-4 py-2 rounded-xl font-bold">บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Modal: Backup & Reset -->
+  <div id="modal-backup" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/40 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between">
+        <span class="font-cute font-bold text-sm text-[#35527A]">💾 สำรองข้อมูล & กู้คืน (Backup)</span>
+        <button onclick="closeModal('modal-backup')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-[#465369]">
+        <div class="p-3 rounded-xl bg-[#EBF4FF] border border-[#B8D2F8] space-y-2">
+          <p class="font-bold text-[#3A5A8C]">ส่งออกข้อมูลสำรอง</p>
+          <p>ดาวน์โหลดบันทึก รูปภาพ ปฏิทิน และตารางงานทั้งหมดเก็บไว้เป็นไฟล์สำรอง (.json) หรือไฟล์ข้อความ (.txt)</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="exportBackupJson()" class="retro-btn bg-[#8BB8F8] text-white border-[#5B8FD9] px-3 py-1.5 rounded-xl font-bold">
+              ดาวน์โหลดไฟล์สำรอง (.json)
+            </button>
+            <button onclick="exportAllNotesTxt()" class="retro-btn px-3 py-1.5 rounded-xl font-bold text-[#4A6B9C]">
+              ส่งออกโน้ตทั้งหมด (.txt)
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#F3FBF7] border border-[#B7ECD3] space-y-2">
+          <p class="font-bold text-[#2E7D52]">นำเข้าไฟล์สำรอง (.json)</p>
+          <label class="cursor-pointer inline-flex items-center gap-1.5 retro-btn px-3 py-1.5 rounded-xl font-bold text-[#2E7D52]">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>เลือกไฟล์ .json เพื่อกู้คืน</span>
+            <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-[#DCE7F7] flex items-center justify-between">
+          <span class="font-bold text-rose-500">รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น</span>
+          <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 font-bold">
+            รีเซ็ตข้อมูล
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC (INDEXEDDB + CLOUD SYNC + LIVE PRESENCE) ==================== -->
+  
+  <!-- ไฟล์ JavaScript แยกตามหน้าที่ โหลดตามลำดับเดิม -->
+  <script src="js/01-core-config.js"></script>
+  <script src="js/02-cloud-permissions.js"></script>
+  <script src="js/03-timezone.js"></script>
+  <script src="js/04-project-presence-chat.js"></script>
+  <script src="js/05-shared-projects.js"></script>
+  <script src="js/06-firebase-sync.js"></script>
+  <script src="js/07-local-storage-auth.js"></script>
+  <script src="js/08-login.js"></script>
+  <script src="js/09-initialization.js"></script>
+  <script src="js/10-window-navigation.js"></script>
+  <script src="js/11-profile-sticky-notes.js"></script>
+  <script src="js/12-gallery.js"></script>
+  <script src="js/13-watchlist.js"></script>
+  <script src="js/14-notes.js"></script>
+  <script src="js/15-calendar.js"></script>
+  <script src="js/16-schedule.js"></script>
+  <script src="js/17-backup-modal-helpers.js"></script>
+
+</body>
+</html>
